@@ -156,18 +156,33 @@ struct tcg_efi_spec_id_event {
 #define TCG_EFI_SPEC_ID_EVENT_SPEC_VERSION_MINOR_TPM2 0
 #define TCG_EFI_SPEC_ID_EVENT_SPEC_VERSION_ERRATA_TPM2 2
 /**
- * struct tcg2_event_log - Container for managing the platform event log
+ * struct event_log_buffer - internal eventlog management structure
  *
- * @log:		Address of the log
- * @log_position:	Current entry position
- * @log_size:		Log space available
- * @found:		Boolean indicating if an existing log was discovered
+ * @log:		eventlog buffer
+ * @log_size:		log space available
+ * @log_position:	current position of 'buffer'
+ * @final_buffer:	finalevent config table buffer. Only used for EFI
+ * @final_position:	current position of 'final_buffer'. Only used for EFI
+ * @last_event_size: 	Size of the last event. Only used for EFI
+ * @get_event_called:	true if GetEventLog has been invoked at least once.
+ * 			Only used for EFI
+ * @ebs_called:		true if ExitBootServices has been invoked.
+ * 			Only used for EFI
+ * @truncated:		true if the 'buffer' is truncated.
+ * 			Only used for EFI
+ * @found:              Boolean indicating if an existing log was discovered
  * @allocated:		Boolean indicating that the log was allocated by u-boot
  */
 struct tcg2_event_log {
-	u8 *log;
-	u32 log_position;
+	void *log;
 	u32 log_size;
+	u32 log_position;
+	void *final_buffer;
+	u32 final_position;
+	u32 last_event_size;
+	bool get_event_called:1;
+	bool ebs_called:1;
+	bool truncated:1;
 	bool found:1;
 	bool allocated:1;
 };
